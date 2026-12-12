@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Lex AI — Intelligent Legal Contract Review & Hybrid RAG{% endblock %}</title>
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='owl-pet.png') }}">
+  <link rel="shortcut icon" type="image/png" href="{{ url_for('static', filename='owl-pet.png') }}">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='owl-pet.png') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  {% block styles %}{% endblock %}
+</head>
+
+<body class="site-body {% if request.path in ['/login', '/register'] %}auth-page-shell{% elif request.path in ['/', '/landing'] %}landing-page-shell{% endif %} {% block body_class %}{% endblock %}">
+  <div class="orb orb-one"></div>
+  <div class="orb orb-two"></div>
+  <div class="orbit-dot"></div>
+
+  <!-- Global Header Navigation -->
+  <header class="global-navbar">
+    <div class="nav-container">
+      <a href="{{ url_for('index') }}" class="nav-brand">
+        <span class="brand-monogram" aria-hidden="true">LX</span>
+        <div class="brand-text-wrap">
+          <span class="brand-title">Lex AI</span>
+          <span class="brand-tag">CONTRACT INTELLIGENCE</span>
+        </div>
+      </a>
+
+      <nav class="nav-links">
+        <a href="{{ url_for('landing') }}"
+          class="nav-link {% if request.path == '/' or request.path == '/landing' %}active{% endif %}">Overview</a>
+        {% if session.get('user_id') %}
+        <a href="{{ url_for('app_workspace') }}"
+          class="nav-link {% if request.path == '/app' %}active{% endif %}">Analyzer Studio</a>
+        <a href="{{ url_for('contracts_page') }}"
+          class="nav-link {% if request.path == '/contracts' %}active{% endif %}">Agreements Library</a>
+        <a href="{{ url_for('compare_page') }}"
+          class="nav-link {% if request.path == '/compare' %}active{% endif %}">Compare & Redline</a>
+        <a href="{{ url_for('settings_page') }}"
+          class="nav-link {% if request.path == '/settings' %}active{% endif %}">Settings</a>
+        {% endif %}
+        <a href="{{ url_for('security_page') }}"
+          class="nav-link {% if request.path in ['/security', '/privacy', '/terms'] %}active{% endif %}">Security &
+          Trust</a>
+      </nav>
+
+      <div class="nav-actions">
+        {% if session.get('user_id') %}
+        <div class="user-profile-badge">
+          <div class="user-avatar">{{ (session.get('user_name', 'U')[0])|upper }}</div>
+          <span class="user-name">{{ session.get('user_name', 'Account') }}</span>
+          <a href="{{ url_for('logout') }}" class="btn-logout" title="Sign out of your session">Sign Out</a>
+        </div>
+        {% else %}
+        <a href="{{ url_for('login') }}" class="btn-nav-login">Sign In</a>
+        <a href="{{ url_for('register') }}" class="btn-nav-cta">Get Started <b>→</b></a>
+        {% endif %}
+        <button class="mobile-nav-toggle" id="mobile-nav-toggle" aria-label="Toggle navigation menu" aria-expanded="false">
+          <span class="hamburger-bar"></span>
+          <span class="hamburger-bar"></span>
+          <span class="hamburger-bar"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Page Content -->
+  <div class="main-wrapper">
+    {% block body %}{% endblock %}
+  </div>
+
+  <!-- Global Footer -->
+  <footer class="global-footer">
+    <div class="footer-container">
+      <div class="footer-col brand-col">
+        <div class="footer-brand">
+          <span class="footer-monogram" aria-hidden="true">LX</span>
+          <strong>Lex AI</strong>
+        </div>
+        <p class="footer-desc">Enterprise-grade AI contract audit, hybrid semantic intelligence, and multi-language
+          legal analysis grounded in source citations.</p>
+        <div class="security-pill">
+          <span class="pulse-dot"></span> Zero-Retention Client Data Privacy
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Navigation</h4>
+        <a href="{{ url_for('landing') }}">Product Overview</a>
+        <a href="{{ url_for('app_workspace') }}">Analyzer Studio</a>
+        <a href="{{ url_for('contracts_page') }}">Agreements Library</a>
+        <a href="{{ url_for('compare_page') }}">Contract Comparison</a>
+      </div>
+      <div class="footer-col">
+        <h4>Technology</h4>
+        <a href="{{ url_for('landing') }}#features">Hybrid Semantic RAG</a>
+        <a href="{{ url_for('landing') }}#features">Multi-language Neural Translation</a>
+        <a href="{{ url_for('landing') }}#features">Automated Risk Audits</a>
+        <a href="{{ url_for('settings_page') }}">Model Diagnostics</a>
+      </div>
+      <div class="footer-col">
+        <h4>Trust & Legal</h4>
+        <a href="{{ url_for('security_page') }}">Security Architecture</a>
+        <a href="{{ url_for('privacy_page') }}">Privacy Policy</a>
+        <a href="{{ url_for('terms_page') }}">Terms of Service</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <p>© 2026-2027 Lex AI. For informational analysis only. Always consult legal counsel before executing
+        binding contracts.</p>
+    </div>
+  </footer>
+
+  <script>
+    (function() {
+      var toggleBtn = document.getElementById('mobile-nav-toggle');
+      var navLinks = document.querySelector('.nav-links');
+      if (toggleBtn && navLinks) {
+        toggleBtn.addEventListener('click', function(e) {
+          e.stopPropagation();
+          var isOpen = navLinks.classList.toggle('mobile-open');
+          toggleBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+          toggleBtn.classList.toggle('active', isOpen);
+        });
+        document.addEventListener('click', function(e) {
+          if (!navLinks.contains(e.target) && !toggleBtn.contains(e.target)) {
+            navLinks.classList.remove('mobile-open');
+            toggleBtn.setAttribute('aria-expanded', 'false');
+            toggleBtn.classList.remove('active');
+          }
+        });
+        var links = navLinks.querySelectorAll('.nav-link');
+        for (var i = 0; i < links.length; i++) {
+          links[i].addEventListener('click', function() {
+            navLinks.classList.remove('mobile-open');
+            toggleBtn.setAttribute('aria-expanded', 'false');
+            toggleBtn.classList.remove('active');
+          });
+        }
+      }
+    })();
+  </script>
+  <script src="{{ url_for('static', filename='toast.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+
+</html>

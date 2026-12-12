@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+
+{% block title %}{% if mode == 'login' %}Welcome back{% else %}Create account{% endif %} · Lex AI{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='auth.css') }}">
+{% endblock %}
+
+{% block body %}
+<!-- Loading Overlay -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div>
+    <div class="loading-spinner"></div>
+    <div class="loading-text">Processing<span class="loading-dots"></span></div>
+  </div>
+</div>
+
+<div class="glow glow-a"></div><div class="glow glow-b"></div><div class="dot dot-a"></div>
+<main class="auth-shell">
+  <a class="brand" href="{{ url_for('login') }}"><span>⌁</span>Lex AI</a>
+  <section class="auth-card">
+    <div class="auth-art" aria-hidden="true"><p>YOUR CONTRACTS,<br>IN CLEAR VIEW.</p>{% if mode == 'login' %}<img class="owl-pet" src="{{ url_for('static', filename='owl-pet.png') }}" alt="">{% endif %}<div class="art-ring"><div class="art-paper"><i></i><i></i><i></i><b>Key clause<br>identified</b><i></i></div></div><div class="contract-info"><h3>Navigate Legal Contracts with Confidence</h3><ul><li><strong>Government Contracts:</strong> Federal, state, and local procurement agreements</li><li><strong>Employment Agreements:</strong> Terms, non-compete, and confidentiality clauses</li><li><strong>Business Contracts:</strong> Vendor agreements, partnerships, and licensing</li><li><strong>Real Estate:</strong> Leases, purchase agreements, and property transfers</li></ul><p class="info-note">AI-powered analysis helps identify critical terms, obligations, and potential risks in any legal document.</p></div></div>
+    <div class="auth-form">
+      <p class="eyebrow">{% if mode == 'login' %}WELCOME BACK{% else %}GET STARTED{% endif %}</p>
+      <h1>{% if mode == 'login' %}Sign in to your review desk.{% else %}Create your review desk.{% endif %}</h1>
+      <p class="intro">{% if mode == 'login' %}Pick up where your contract review left off.{% else %}A calmer way to understand the agreements that matter.{% endif %}</p>
+      {% with messages = get_flashed_messages(with_categories=true) %}{% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}{% endwith %}
+      <div class="sso-grid"><a href="{{ url_for('google_login') }}" class="sso google"><b>G</b> Continue with Google</a><a href="{{ url_for('sso_placeholder', provider='microsoft') }}" class="sso"><b class="ms">▦</b> Microsoft</a></div>
+      <div class="divide"><span>or continue with email</span></div>
+      
+      {% if otp_sent %}
+        <!-- OTP Verification Form -->
+        <form method="post">
+          <input type="hidden" name="action" value="verify_otp">
+          <input type="hidden" name="email" value="{{ email }}">
+          {% if mode == 'register' %}<input type="hidden" name="name" value="{{ name }}">{% endif %}
+          
+          <div class="otp-info" style="background: #eff6ff; border: 1px solid #3b82f6; border-radius: 8px; padding: 16px; margin-bottom: 20px;">
+            <p style="margin: 0; color: #1e40af; font-size: 14px;">
+              We've sent a 6-digit code to <strong>{{ email }}</strong>
+            </p>
+          </div>
+          
+          <label>Enter 6-digit code
+            <input type="text" name="otp" autocomplete="off" placeholder="123456" required maxlength="6" pattern="[0-9]{6}" 
+                   style="font-size: 24px; letter-spacing: 8px; text-align: center; font-weight: bold;">
+          </label>
+          
+          <button type="submit">{% if mode == 'login' %}Verify & Sign in <b>→</b>{% else %}Verify & Create account <b>→</b>{% endif %}</button>
+        </form>
+        
+        <form method="post" style="margin-top: 12px;">
+          <input type="hidden" name="action" value="send_otp">
+          <input type="hidden" name="email" value="{{ email }}">
+          {% if mode == 'register' %}<input type="hidden" name="name" value="{{ name }}">{% endif %}
+          <button type="submit" style="background: transparent; color: #2563eb; border: 1px solid #2563eb;">
+            Resend Code
+          </button>
+        </form>
+      {% else %}
+        <!-- Email Input Form -->
+        <form method="post">
+          <input type="hidden" name="action" value="send_otp">
+          {% if mode == 'register' %}<label>Full name<input name="name" autocomplete="name" placeholder="Your name" required value="{{ request.form.get('name', '') }}"></label>{% endif %}
+          <label>Email address<input type="email" name="email" autocomplete="email" placeholder="you@company.com" required value="{{ request.form.get('email', '') }}"></label>
+          
+          <div class="otp-note" style="background: #f9fafb; border-left: 3px solid #2563eb; padding: 12px; margin: 16px 0; font-size: 14px; color: #374151;">
+            <strong>Passwordless Login:</strong> We'll send a one-time code to your email. No password needed!
+          </div>
+          
+          <button type="submit">{% if mode == 'login' %}Send Login Code <b>→</b>{% else %}Send Verification Code <b>→</b>{% endif %}</button>
+        </form>
+      {% endif %}
+      <p class="switch">{% if mode == 'login' %}New to Lex AI? <a href="{{ url_for('register') }}">Create an account</a>{% else %}Already have an account? <a href="{{ url_for('login') }}">Sign in</a>{% endif %}</p>
+      {% if mode == 'login' %}<img class="login-gif" src="{{ url_for('static', filename='gif.gif') }}" alt="">{% endif %}
+    </div>
+  </section>
+</main>
+
+<script>
+// Show loading overlay when forms are submitted
+document.addEventListener('DOMContentLoaded', function() {
+  const forms = document.querySelectorAll('form');
+  const loadingOverlay = document.getElementById('loadingOverlay');
+  
+  forms.forEach(form => {
+    form.addEventListener('submit', function(e) {
+      const submitButton = this.querySelector('button[type="submit"]');
+      
+      // Add loading class to button
+      if (submitButton) {
+        submitButton.classList.add('loading');
+        submitButton.disabled = true;
+      }
+      
+      // Show loading overlay
+      loadingOverlay.classList.add('show');
+    });
+  });
+  
+  // Also show loading on SSO clicks
+  const ssoLinks = document.querySelectorAll('.sso');
+  ssoLinks.forEach(link => {
+    link.addEventListener('click', function(e) {
+      loadingOverlay.classList.add('show');
+    });
+  });
+});
+</script>
+{% endblock %}

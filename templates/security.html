@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block title %}Security & Trust Center — Lex AI{% endblock %}
+
+{% block body %}
+<main class="page-container">
+  <div class="page-header-flex">
+    <div>
+      <p class="eyebrow">TRUST & COMPLIANCE</p>
+      <h1 class="page-title">Enterprise Security & Privacy Architecture</h1>
+      <p class="page-desc">How Lex AI safeguards your sensitive legal agreements, NDAs, and confidential data.</p>
+    </div>
+  </div>
+
+  <div class="security-layout-grid">
+    <!-- Security Pillars -->
+    <div class="security-main-content">
+      <!-- Section 1: Zero Retention -->
+      <section id="zero-retention" class="card security-pillar-card">
+        <div class="pillar-header">
+          <span class="pillar-icon"><span class="icon-glyph icon-shield"></span></span>
+          <div>
+            <h2>Zero Permanent Raw File Retention</h2>
+            <span class="badge-status badge-active">Active Policy</span>
+          </div>
+        </div>
+        <p>When you upload a PDF, DOCX, TXT, or image contract (JPG, PNG) to Lex AI, the document is streamed directly into temporary in-memory buffers for text extraction and semantic chunking. <strong>The physical file is immediately purged from the server filesystem upon extraction.</strong></p>
+        <div class="security-bullet-list">
+          <div class="sec-bullet">
+            <strong>✓ Instant File Deletion:</strong> Uploaded temporary files are unlinked from disk before analysis completes.
+          </div>
+          <div class="sec-bullet">
+            <strong>✓ Ephemeral Processing:</strong> Only normalized clause vectors and user-saved reports persist in your private account database.
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 2: Non-Training Policy -->
+      <section id="non-training" class="card security-pillar-card">
+        <div class="pillar-header">
+          <span class="pillar-icon"><span class="icon-glyph icon-lock"></span></span>
+          <div>
+            <h2>Strict Non-Training Guarantee</h2>
+            <span class="badge-status badge-active">Guaranteed</span>
+          </div>
+        </div>
+        <p>Your agreements are confidential trade secrets. Lex AI utilizes enterprise API tiers with Google Cloud Vertex/Gemini and local Ollama daemons where <strong>customer data is strictly barred from training public foundation models</strong>.</p>
+      </section>
+
+      <!-- Section 3: Airgapped / Local Option -->
+      <section id="offline-airgap" class="card security-pillar-card">
+        <div class="pillar-header">
+          <span class="pillar-icon"><span class="icon-glyph icon-device"></span></span>
+          <div>
+            <h2>Airgapped & 100% Offline Mode</h2>
+            <span class="badge-status badge-active">Supported</span>
+          </div>
+        </div>
+        <p>For organizations dealing with highly restricted contracts (ITAR, classified, or strict GDPR constraints), Lex AI supports <strong>100% local execution via Ollama and ArgosTranslate</strong>. When in offline mode, no data ever leaves your internal server or laptop.</p>
+      </section>
+
+      <!-- Section 4: Privacy Policy & Terms of Service -->
+      <section id="privacy" class="card security-pillar-card">
+        <div class="pillar-header">
+          <span class="pillar-icon"><span class="icon-glyph icon-document"></span></span>
+          <div>
+            <h2>Privacy Policy & Legal Disclaimers</h2>
+          </div>
+        </div>
+        <h3>1. Information We Collect</h3>
+        <p>We collect your account email address and name strictly for authentication (delivering 6-digit OTP codes) and saving your contract analysis reports.</p>
+        
+        <h3>2. Not Legal Advice</h3>
+        <p>Lex AI is an artificial intelligence-assisted productivity tool designed to accelerate contract due diligence. Outputs do not constitute formal legal representation or attorney-client privileged advice. Always have qualified legal counsel review final agreements.</p>
+      </section>
+    </div>
+
+    <!-- Quick Navigation Sidebar -->
+    <aside class="security-sidebar">
+      <div class="card security-nav-card">
+        <h3>Security Overview</h3>
+        <nav class="sec-nav-links">
+          <a href="#zero-retention" class="sec-nav-link">Zero-Retention Policy</a>
+          <a href="#non-training" class="sec-nav-link">Non-Training Commitment</a>
+          <a href="#offline-airgap" class="sec-nav-link">Airgapped Local Mode</a>
+          <a href="#privacy" class="sec-nav-link">Privacy & Disclaimers</a>
+        </nav>
+      </div>
+
+      <div class="card security-cert-card">
+        <span class="cert-icon"><span class="icon-glyph icon-lock"></span></span>
+        <h4>Client Data Isolation</h4>
+        <p>Each user account operates in complete isolation with row-level ownership validation on all contract queries and reports.</p>
+      </div>
+    </aside>
+  </div>
+</main>
+{% endblock %}

@@ -1,0 +1,23 @@
+MUTUAL NON-DISCLOSURE AGREEMENT
+
+This Mutual Non-Disclosure Agreement ("Agreement") is made on 1 March 2026 between Brightleaf Software Pvt. Ltd., having its office at 12 MG Road, Pune 411001 ("Company A"), and Northwind Analytics LLP, having its office at 45 Park Street, Mumbai 400001 ("Company B"). Each party may disclose Confidential Information to the other.
+
+1. PURPOSE. The parties wish to evaluate a possible joint project for a customer analytics platform (the "Purpose").
+
+2. CONFIDENTIAL INFORMATION. "Confidential Information" means any business, technical or financial information disclosed by one party to the other, in any form, that is marked confidential or would reasonably be understood to be confidential.
+
+3. OBLIGATIONS. The receiving party shall (a) use Confidential Information only for the Purpose; (b) not disclose it to any third party without prior written consent; and (c) protect it with at least the same care it uses for its own confidential information, and no less than reasonable care.
+
+4. EXCLUSIONS. Obligations do not apply to information that is publicly available, already known to the receiving party, independently developed, or required to be disclosed by law or court order.
+
+5. TERM. This Agreement remains in force for two (2) years from the date above. Confidentiality obligations survive for three (3) years after termination.
+
+6. RETURN OF MATERIALS. On written request, the receiving party shall return or destroy all Confidential Information within fifteen (15) days.
+
+7. NO LICENSE. Nothing in this Agreement grants any licence or ownership rights in Confidential Information.
+
+8. REMEDIES. Unauthorised disclosure may cause irreparable harm, and the disclosing party may seek injunctive relief in addition to damages.
+
+9. GOVERNING LAW. This Agreement is governed by the laws of India. Courts at Pune shall have exclusive jurisdiction.
+
+Signed for Brightleaf Software Pvt. Ltd.: ____________   Signed for Northwind Analytics LLP: ____________

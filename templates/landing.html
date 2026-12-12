@@ -1,0 +1,254 @@
+{% extends "base.html" %}
+
+{% block title %}Lex AI — Hybrid Semantic Legal Intelligence & Contract Audit{% endblock %}
+{% block body_class %}landing-page-shell{% endblock %}
+
+{% block body %}
+<div class="landing-page">
+  <!-- Hero Section -->
+  <section class="landing-hero">
+    <div class="hero-badge">
+      <span class="ui-icon ui-icon--small" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></svg></span>
+      <span>AI-powered contract review, grounded in your document</span>
+      <span class="badge-arrow">→</span>
+    </div>
+    
+    <div class="hero-title-row">
+      <h1 class="hero-main-title">
+        <span class="title-word title-word-1">Know what you’re</span> <span class="title-word title-word-2">signing.</span><br>
+        <span class="title-word title-word-3">Before you</span> <span class="title-word title-word-4">sign it.</span>
+      </h1>
+      <figure class="hero-title-art">
+        <img src="{{ url_for('static', filename='landing.png') }}" alt="Lex AI assistant">
+      </figure>
+    </div>
+    
+    <p class="hero-lead">
+      Upload a contract and get a clear, source-linked review of key terms, obligations, and risks—so you can make confident decisions faster.
+    </p>
+
+    <div class="hero-cta-group">
+      {% if session.get('user_id') %}
+      <a href="{{ url_for('app_workspace') }}" class="btn-hero-primary">Launch Analyzer Studio <b>→</b></a>
+      <a href="{{ url_for('compare_page') }}" class="btn-hero-secondary">Compare Contracts</a>
+      {% else %}
+      <a href="{{ url_for('register') }}" class="btn-hero-primary">Get Started Free <b>→</b></a>
+      <a href="{{ url_for('login') }}" class="btn-hero-secondary">Sign In to Workspace</a>
+      {% endif %}
+    </div>
+
+    <!-- Live Preview Floating Card -->
+    <div class="hero-preview-wrapper">
+      <div class="hero-preview-card">
+        <div class="preview-card-header">
+          <div class="window-controls">
+            <span class="dot red"></span>
+            <span class="dot yellow"></span>
+            <span class="dot green"></span>
+          </div>
+          <div class="preview-url-bar">
+            <span>Lex AI Intelligent Auditor · SaaS Master Services Agreement.pdf</span>
+          </div>
+          <span class="badge-verified">Verified Citations</span>
+        </div>
+        <div class="preview-card-body">
+          <div class="preview-metrics-row">
+            <div class="metric-pill">
+              <span class="pill-label">Risk Level</span>
+              <span class="pill-val badge-high"><i class="risk-dot"></i>High Risk</span>
+            </div>
+            <div class="metric-pill">
+              <span class="pill-label">Missing Protection</span>
+              <span class="pill-val">Unlimited Liability</span>
+            </div>
+            <div class="metric-pill">
+              <span class="pill-label">Notice Period</span>
+              <span class="pill-val">15 Days (Urgent)</span>
+            </div>
+            <div class="metric-pill">
+              <span class="pill-label">Retrieval Mode</span>
+              <span class="pill-val badge-semantic">Hybrid Semantic</span>
+            </div>
+          </div>
+          <div class="preview-quote-box">
+            <div class="quote-header">
+              <strong>[Clause 8.2 — Limitation of Liability]</strong>
+              <span class="quote-match">98.4% Semantic Match</span>
+            </div>
+            <p class="quote-text">"Neither party shall limit its liability for indirect, incidental or punitive damages arising from indemnification breaches under Section 14..."</p>
+            <div class="quote-advice">
+              <strong>Legal Risk Advisory:</strong> This provision removes the financial ceiling on indemnification claims. Negotiate a 1x or 2x annual fee aggregate liability cap before executing.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats Ribbon -->
+    <div class="stats-ribbon">
+      <div class="stat-item">
+        <h3>100%</h3>
+        <p>Source Citation Grounding</p>
+      </div>
+      <div class="stat-item">
+        <h3>20+</h3>
+        <p>Global & Indian Languages</p>
+      </div>
+      <div class="stat-item">
+        <h3>0 ms</h3>
+        <p>Data Retention / Private</p>
+      </div>
+      <div class="stat-item">
+        <h3>10x</h3>
+        <p>Faster Due Diligence</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Core Features Section -->
+  <section id="features" class="section-features">
+    <div class="section-header-center">
+      <p class="section-eyebrow">INTELLIGENT ARCHITECTURE</p>
+      <h2>Built for In-House Counsel, Founders & Executives</h2>
+      <p class="section-subtitle">A full-spectrum contract intelligence platform designed to eliminate blind spots.</p>
+    </div>
+
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H11v17H6.5A2.5 2.5 0 0 0 4 22V5.5ZM20 5.5A2.5 2.5 0 0 0 17.5 3H13v17h4.5A2.5 2.5 0 0 1 20 22V5.5Z"/></svg></div>
+        <h3>Hybrid Semantic Retrieval</h3>
+        <p>Combines dense vector embeddings (Gemini & Ollama) with sparse character n-gram TF-IDF. Understands intent and legal synonyms while preserving exact clause citations.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 2.8 20h18.4L12 3Z"/><path d="M12 9v5M12 17h.01"/></svg></div>
+        <h3>Automated Risk & Compliance Audit</h3>
+        <p>Scans agreements for hidden liabilities, uncapped indemnities, aggressive auto-renewals, non-compete traps, and missing boilerplate protections.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.2 2.5 3.3 5.5 3.3 9S14.2 18.5 12 21c-2.2-2.5-3.3-5.5-3.3-9S9.8 5.5 12 3Z"/></svg></div>
+        <h3>Multi-Language Neural Translation</h3>
+        <p>Seamlessly translates complex legal contracts across Hindi, Tamil, Kannada, Telugu, Bengali, French, Spanish, German, Arabic, and more.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3v18M6 7h12M5 7l-3 6h6L5 7Zm14 0-3 6h6l-3-6ZM8 21h8"/></svg></div>
+        <h3>Side-by-Side Contract Comparison</h3>
+        <p>Upload a standard template and a counterparty markup to automatically compute risk deltas, shifted obligations, and redline recommendations.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="M16 9.5a4 4 0 0 1 0 5M18.5 7a7.5 7.5 0 0 1 0 10"/></svg></div>
+        <h3>Executive Voice Audio Briefing</h3>
+        <p>Listen to hands-free audio summaries of your contracts on the go, synthesized with natural text-to-speech for rapid briefings.</p>
+      </div>
+
+      <div class="feature-card">
+        <div class="feature-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 3 20 6v5c0 5.1-3.4 8.6-8 10-4.6-1.4-8-4.9-8-10V6l8-3Z"/><path d="m8.5 12 2.2 2.2 4.8-4.8"/></svg></div>
+        <h3>Enterprise Privacy & Security</h3>
+        <p>Your confidential agreements are processed securely and scrubbed from server storage immediately after vectorization. No AI model training.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works Flow -->
+  <section class="section-workflow">
+    <div class="section-header-center">
+      <p class="section-eyebrow">EFFORTLESS WORKFLOW</p>
+      <h2>From Upload to Decision in 4 Simple Steps</h2>
+    </div>
+
+    <div class="workflow-steps">
+      <div class="step-card">
+        <div class="step-num">01</div>
+        <h4>Upload Document</h4>
+        <p>Upload PDF, DOCX, TXT, or JPG/PNG image agreements. Scanned PDFs and image files are automatically OCR processed.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">02</div>
+        <h4>Hybrid Vectorization</h4>
+        <p>Contracts are split into numbered clauses and embedded into dense and sparse semantic vector spaces.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">03</div>
+        <h4>Instant Risk Audit</h4>
+        <p>AI extracts parties, dates, governing law, potential risks, and plain-language summaries.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">04</div>
+        <h4>Query & Negotiate</h4>
+        <p>Ask natural questions, translate reports, or run redline comparisons with counterparty drafts.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Security & Privacy Banner -->
+  <section class="section-trust-banner">
+    <div class="trust-banner-inner">
+      <div class="trust-content">
+        <span class="trust-badge">ENTERPRISE-GRADE TRUST</span>
+        <h2>Your Confidential Contracts Stay Strictly Yours</h2>
+        <p>We do not store raw contract files after analysis, and your proprietary agreements are never used to train third-party public AI models. Choose between Google Gemini Cloud or 100% offline local Ollama execution.</p>
+        <div class="trust-buttons">
+          <a href="{{ url_for('security_page') }}" class="btn-trust-primary">Read Security Architecture</a>
+          <a href="{{ url_for('privacy_page') }}" class="btn-trust-secondary">Privacy Policy</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive FAQ Section -->
+  <section class="section-faq">
+    <div class="section-header-center">
+      <p class="section-eyebrow">QUESTIONS & ANSWERS</p>
+      <h2>Frequently Asked Questions</h2>
+    </div>
+
+    <div class="faq-list">
+      <details class="faq-item" open>
+        <summary>How does Hybrid Semantic RAG differ from standard keyword search?</summary>
+        <div class="faq-answer">
+          <p>Traditional TF-IDF only matches exact keywords. If you ask <em>"Can I cancel the contract?"</em>, it fails if the agreement only says <em>"Right of repudiation / Termination for convenience"</em>. Our Hybrid Semantic engine uses 768-dimensional dense embeddings to understand the true semantic concept while using n-gram TF-IDF to guarantee precise clause number and name citations.</p>
+        </div>
+      </details>
+
+      <details class="faq-item">
+        <summary>Is my contract data safe and confidential?</summary>
+        <div class="faq-answer">
+          <p>Yes. Physical uploaded files are deleted from the server immediately after text extraction. Furthermore, you can run Lex AI completely offline using local models via Ollama to ensure data never leaves your infrastructure.</p>
+        </div>
+      </details>
+
+      <details class="faq-item">
+        <summary>What languages can Lex AI process?</summary>
+        <div class="faq-answer">
+          <p>We support all major global languages (English, French, Spanish, German, Portuguese, Russian, Arabic, Chinese, Japanese) and extensive regional Indian languages (Hindi, Tamil, Kannada, Telugu, Bengali, Marathi, Gujarati, Malayalam, Urdu, Punjabi, Odia, Assamese).</p>
+        </div>
+      </details>
+
+      <details class="faq-item">
+        <summary>Can I compare two contract versions side by side?</summary>
+        <div class="faq-answer">
+          <p>Yes! Our dedicated <strong>Compare & Redline</strong> tool lets you upload two versions of an agreement (or pick from your saved repository) to highlight shifted risks, altered liability caps, and added or deleted obligations.</p>
+        </div>
+      </details>
+    </div>
+  </section>
+
+  <!-- Final Call to Action -->
+  <section class="section-final-cta">
+    <div class="cta-card">
+      <h2>Ready to Review Contracts with Complete Confidence?</h2>
+      <p>Join executives, founders, and legal teams streamlining due diligence with Lex AI.</p>
+      <div class="cta-actions">
+        {% if session.get('user_id') %}
+        <a href="{{ url_for('app_workspace') }}" class="btn-hero-primary">Go to Analyzer Studio <b>→</b></a>
+        {% else %}
+        <a href="{{ url_for('register') }}" class="btn-hero-primary">Start Analyzing Now <b>→</b></a>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}

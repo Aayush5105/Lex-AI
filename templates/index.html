@@ -1,0 +1,384 @@
+{% extends "base.html" %}
+
+{% block title %}Lex AI — AI Legal Contract Analyzer with RAG{% endblock %}
+
+{% block styles %}
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+{% endblock %}
+
+{% block body %}
+<div class="orb orb-one"></div>
+<div class="orb orb-two"></div>
+<div class="orbit-dot"></div>
+<main>
+  <div id="analysis-overlay" class="analysis-overlay" hidden role="status" aria-live="polite">
+    <div class="analysis-modal">
+      <div class="analysis-glow"></div>
+      <div class="analysis-orbit"></div>
+      <p class="analysis-kicker">CONTRACT INTELLIGENCE</p>
+      <img src="{{ url_for('static', filename='abc.png') }}" alt="Contract analysis in progress" class="analysis-owl">
+      <h2>Analyzing your contract</h2>
+      <p id="analysis-status">Reading the document securely…</p>
+      <div class="analysis-progress" aria-hidden="true"><i id="analysis-progress-fill"></i></div>
+      <div class="analysis-steps" aria-hidden="true"><span
+          class="active">Read</span><span>Translate</span><span>Review</span><span>Report</span></div>
+      <small>Your document stays private while we prepare a clear review.</small>
+    </div>
+  </div>
+  <header>
+    <div class="header-title-wrapper">
+      <p class="eyebrow">RETRIEVAL-GROUNDED LEGAL REVIEW</p>
+      <div class="title-with-gif">
+        <h1>Lex AI</h1>
+        <img class="main-gif" src="{{ url_for('static', filename='abc.png') }}" alt="Legal Owl Mascot">
+      </div>
+    </div>
+  </header>
+
+  <!-- Upload and Saved Contracts Dashboard -->
+  <div id="dashboard-view">
+    <section id="upload-card" class="card hero-card">
+      <div class="hero-copy">
+        <p class="eyebrow">CONTRACT INTELLIGENCE</p>
+        <h2>Clarity, before you sign.</h2>
+        <p>Upload an agreement and get a careful, cited view of what it says, what it asks of you, and where to look
+          twice.</p>
+
+        <form id="upload-form">
+          <label class="dropzone" for="contract">
+            <svg class="upload-icon" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+            <span class="upload-title">Drop your contract here or click to browse</span>
+            <small class="upload-subtitle">Supported formats: PDF, DOCX, TXT, JPG, PNG · Maximum size: 16 MB</small>
+            <span class="selected-file" id="selected-file"></span>
+            <input id="contract" name="contract" type="file" accept=".pdf,.docx,.txt,.jpg,.jpeg,.png,.bmp,.webp" required>
+          </label>
+
+          <div style="margin-bottom: 18px; display: flex; align-items: center; gap: 10px;">
+            <label class="model-label" for="upload-provider" style="margin-bottom: 0;">Analysis Engine:</label>
+            <select id="upload-provider" name="provider"
+              style="padding: 6px 10px; border-radius: 4px; border: 1px solid var(--line); font-size: 12px; cursor: pointer;">
+              <option value="gemini" selected>Gemini Cloud (recommended for translation)</option>
+              <option value="auto">Auto (Gemini, then local Ollama)</option>
+              <option value="ollama">Ollama local model</option>
+            </select>
+          </div>
+          <p id="provider-help" class="provider-help">For Tamil, Kannada, and other languages, use Gemini Cloud to
+            translate before analysis.</p>
+
+          <button type="submit">Analyze contract <b>→</b></button>
+        </form>
+        <p id="upload-error" class="error"></p>
+      </div>
+
+      <aside class="preview-panel" aria-hidden="true">
+        <div class="preview-top">
+          <span class="preview-mark">⌁</span>
+          <span>CONTRACT REVIEW</span>
+        </div>
+        <div class="preview-sheet">
+          <div class="preview-lines long"></div>
+          <div class="preview-lines"></div>
+          <div class="preview-lines short"></div>
+          <div class="preview-highlight">
+            <span>Key clause found</span>
+            <i></i>
+          </div>
+          <div class="preview-lines long"></div>
+          <div class="preview-lines mid"></div>
+        </div>
+        <div class="preview-status">
+          <span class="status-pulse"></span>
+          <div>
+            <strong>Ready when you are</strong>
+            <small>Upload to begin review</small>
+          </div>
+        </div>
+        <img class="contract-owl" src="{{ url_for('static', filename='b.png') }}" alt="">
+      </aside>
+    </section>
+
+    <!-- History / Saved Agreements Table -->
+    <section id="saved-contracts-panel" class="card history-card" style="padding: 29px; display: none;">
+      <p class="eyebrow">HISTORY</p>
+      <h2>Your Saved Agreements</h2>
+      <p style="color: var(--ink-soft); font-size: 13px; margin: 0 0 20px;">Access your previously analyzed contracts
+        instantly without re-processing.</p>
+      <div class="table-wrapper">
+        <table class="contracts-table">
+          <thead>
+            <tr>
+              <th>Document Name</th>
+              <th>Format</th>
+              <th>Analyzed Date</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="saved-contracts-list">
+            <!-- Populated via Javascript -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- Workspace View -->
+  <section id="workspace" hidden>
+    <div class="contract-bar">
+      <div>
+        <p class="eyebrow">ACTIVE CONTRACT</p>
+        <h2 id="filename" style="margin: 4px 0 0; font-size: 26px;"></h2>
+      </div>
+      <div class="header-buttons" style="display: flex; gap: 10px;">
+        <button class="secondary" id="reanalyze-current-btn">Reprocess document</button>
+        <button class="secondary" id="delete-current-btn"
+          style="background:#e0565012; color:#e05650; border-color:#e0565033;">Delete Contract</button>
+        <button class="secondary" id="new-contract">Close Session</button>
+      </div>
+    </div>
+
+    <!-- Active Contract Metadata Overview Panel -->
+    <div class="card metadata-summary-panel" style="padding: 20px; margin-bottom: 18px;">
+      <div class="metadata-grid">
+        <div class="meta-item">
+          <strong>Agreement Type:</strong>
+          <span id="meta-type">-</span>
+        </div>
+        <div class="meta-item">
+          <strong>Parties:</strong>
+          <span id="meta-parties">-</span>
+        </div>
+        <div class="meta-item">
+          <strong>Effective Date:</strong>
+          <span id="meta-date">-</span>
+        </div>
+        <div class="meta-item">
+          <strong>Governing Law:</strong>
+          <span id="meta-law">-</span>
+        </div>
+        <div class="meta-item">
+          <strong>Risk Level:</strong>
+          <span id="meta-risk" class="risk-badge">-</span>
+        </div>
+        <div class="meta-item">
+          <strong>Document Language:</strong>
+          <span id="meta-lang">-</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tab Navigation -->
+    <div class="workspace-tabs">
+      <button class="tab-btn active" data-tab="tab-report">Executive Summary</button>
+      <button class="tab-btn" data-tab="tab-clauses">Clause Analyzer</button>
+      <button class="tab-btn" data-tab="tab-risks">Risks & Compliance</button>
+      <button class="tab-btn" data-tab="tab-qa">Intelligent Q&A</button>
+    </div>
+
+    <!-- Tab 1: Executive Summary Report -->
+    <div id="tab-report" class="tab-content card report-tab" style="padding: 29px;">
+      <div class="tab-header-flex">
+        <h2>Executive Plain-Language Report</h2>
+        <div class="report-actions">
+          <button class="tts-button tts-button-small" id="tts-summary-btn"
+            onclick="playSummaryTTS(window.contractId, this)"
+            title="Listen to executive summary">
+            Listen to Summary
+          </button>
+          <div class="lang-input-wrapper">
+            <input id="report-language" list="report-languages" placeholder="Translate to any language"
+              aria-label="Target language">
+            <button type="button" id="lang-mic-btn" class="mic-btn inline-mic-btn" title="Speak language name (Voice input)" aria-label="Speak language">
+              <svg class="mic-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                <line x1="12" y1="19" x2="12" y2="23"></line>
+                <line x1="8" y1="23" x2="16" y2="23"></line>
+              </svg>
+            </button>
+          </div>
+          <datalist id="report-languages">
+            <option value="Tamil">
+            <option value="Kannada">
+            <option value="Hindi">
+            <option value="Telugu">
+            <option value="Malayalam">
+            <option value="French">
+            <option value="Spanish">
+            <option value="German">
+            <option value="Arabic">
+            <option value="Japanese">
+          </datalist>
+          <button class="secondary btn-sm" id="translate-report-btn">Translate report</button>
+          <button class="secondary btn-sm" id="restore-report-btn" hidden>English</button>
+          <button class="secondary btn-sm" id="print-report-btn">Print Report</button>
+        </div>
+      </div>
+      <p class="section-desc">A plain-language translation of the agreement's rights, rules, and restrictions.</p>
+      <hr class="divider">
+      <div id="report-container" class="markdown-content"></div>
+    </div>
+
+    <!-- Tab 2: Key Clauses -->
+    <div id="tab-clauses" class="tab-content card clauses-tab" style="padding: 29px;" hidden>
+      <h2>Key Clauses Classification</h2>
+      <p class="section-desc">Classified clauses extracted from the contract text with plain-language simplifications.
+      </p>
+      <hr class="divider">
+      <div id="clauses-container" class="clauses-list"></div>
+    </div>
+
+    <!-- Tab 3: Risk & Compliance Audit -->
+    <div id="tab-risks" class="tab-content card risks-tab" style="padding: 29px;" hidden>
+      <h2>Compliance & Risks Audit</h2>
+      <p class="section-desc">Identified risks, mitigation strategies, and critical missing elements.</p>
+      <hr class="divider">
+
+      <div class="audit-section">
+        <h3>Detected Potential Risks</h3>
+        <div id="risks-list" class="risks-list"></div>
+      </div>
+
+      <div class="audit-section" style="margin-top: 30px;">
+        <h3>Missing Standard Clauses</h3>
+        <div id="missing-list" class="missing-list"></div>
+      </div>
+
+      <div class="audit-section" style="margin-top: 30px;">
+        <h3>Internal Inconsistencies</h3>
+        <div id="inconsistencies-list" class="inconsistencies-list"></div>
+      </div>
+    </div>
+
+    <!-- Tab 4: Intelligent Q&A -->
+    <div id="tab-qa" class="tab-content" hidden>
+      <section class="card ask" style="padding: 29px;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 12px; margin-bottom: 12px;">
+          <div>
+            <h2 style="margin: 0;">Ask about this contract</h2>
+            <p style="color: var(--ink-soft); font-size: 13px; margin: 4px 0 0;">Ask questions using keyboard or voice commands.</p>
+          </div>
+          <button type="button" id="global-voice-cmd-btn" class="voice-cmd-toggle-btn" title="Activate Hands-Free Voice Commands">
+            <span class="pulse-mic-icon">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                <line x1="12" y1="19" x2="12" y2="23"></line>
+                <line x1="8" y1="23" x2="16" y2="23"></line>
+              </svg>
+            </span>
+            <span>Voice Command Mode</span>
+          </button>
+        </div>
+        <div class="suggestions">
+          <button data-q="What are the termination rights and notice periods?">Termination rights</button>
+          <button data-q="What are the payment obligations and deadlines?">Payment terms</button>
+          <button data-q="What are the major risks for the customer?">Key risks</button>
+        </div>
+        <form id="ask-form">
+          <label class="model-label" for="provider">Answer engine</label>
+          <select id="provider">
+            <option value="gemini">Gemini Cloud</option>
+            <option value="auto">Auto (Gemini, then local Ollama)</option>
+            <option value="ollama">Ollama local model</option>
+          </select>
+          <div class="textarea-voice-container">
+            <textarea id="question" placeholder="For example: Can either party terminate for convenience? (Or click the mic to speak)"
+              required></textarea>
+            <button type="button" id="qa-mic-btn" class="mic-btn textarea-mic-btn" title="Speak your question / Voice input" aria-label="Voice input">
+              <svg class="mic-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+                <line x1="12" y1="19" x2="12" y2="23"></line>
+                <line x1="8" y1="23" x2="16" y2="23"></line>
+              </svg>
+              <span class="mic-label-badge">Voice Input</span>
+            </button>
+          </div>
+          <div class="ask-form-footer">
+            <button type="submit">Analyse</button>
+            <div id="voice-status-indicator" class="voice-live-status" hidden>
+              <span class="voice-wave-anim"><i></i><i></i><i></i><i></i></span>
+              <span id="voice-status-text">Listening... Speak now</span>
+              <button type="button" id="voice-stop-btn" class="voice-stop-btn" title="Stop listening">✕</button>
+            </div>
+          </div>
+        </form>
+      </section>
+
+      <section id="answer-card" class="card" style="padding: 29px; margin-top: 18px;" hidden>
+        <p class="eyebrow">ANSWER</p>
+        <div id="answer"></div>
+        <div id="citations"></div>
+      </section>
+    </div>
+  </section>
+
+  <!-- Logout Footer -->
+  <footer class="page-footer">
+    <a href="{{ url_for('logout') }}" class="logout-btn" title="Logout">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+        <polyline points="16 17 21 12 16 7"></polyline>
+        <line x1="21" y1="12" x2="9" y2="12"></line>
+      </svg>
+      <span>Logout</span>
+    </a>
+  </footer>
+
+  <!-- Chatbot Toggle & Widget -->
+  <div id="chatbot-toggle" class="chatbot-toggle-btn" title="Open Contract Assistant"
+    aria-label="Open Contract Assistant">
+    <img src="{{ url_for('static', filename='l.png') }}" alt="AI Assistant" class="chatbot-avatar-img">
+    <span class="chatbot-status-dot"></span>
+  </div>
+
+  <div id="chatbot-widget" class="chatbot-widget" hidden>
+    <div class="chatbot-header">
+      <div class="chatbot-header-info">
+        <img src="{{ url_for('static', filename='l.png') }}" alt="Owl" class="chatbot-header-avatar">
+        <div>
+          <strong>Contract AI Assistant</strong>
+          <small><span class="online-indicator"></span> Online · Voice Enabled</small>
+        </div>
+      </div>
+      <button type="button" id="close-chatbot" class="chatbot-close-btn" aria-label="Close Chat">Close</button>
+    </div>
+    <div class="chatbot-body" id="chatbot-messages">
+      <div class="chat-msg ai-msg">
+        <p>Hello! I'm your Contract AI Assistant. Upload or select a contract, then ask me questions, scan risks, or
+          check clauses! You can also click the 🎤 mic button to speak your questions.</p>
+      </div>
+    </div>
+    <form id="chatbot-form" class="chatbot-input-form">
+      <div class="chatbot-input-wrap">
+        <input type="text" id="chatbot-input" placeholder="Ask about your contract..." required autocomplete="off">
+        <button type="button" id="chatbot-mic-btn" class="mic-btn chatbot-inline-mic" title="Speak message / Voice input" aria-label="Speak message">
+          <svg class="mic-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+            <line x1="12" y1="19" x2="12" y2="23"></line>
+            <line x1="8" y1="23" x2="16" y2="23"></line>
+          </svg>
+        </button>
+      </div>
+      <button type="submit" class="chatbot-send-btn" title="Send message">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="22" y1="2" x2="11" y2="13"></line>
+          <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+        </svg>
+      </button>
+    </form>
+  </div>
+</main>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='tts.js') }}"></script>
+<script src="{{ url_for('static', filename='voice.js') }}"></script>
+<script src="{{ url_for('static', filename='app.js') }}"></script>
+{% endblock %}

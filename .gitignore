@@ -1,0 +1,30 @@
+# Secrets - never commit
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Local data and runtime files
+contractlens.db
+*.db
+uploads/
+tts_cache/
+sample_contracts/overnight/run.log
+sample_contracts/overnight/results.json
+
+# Large model files (download separately, see README)
+models/
+
+# Python / tooling
+.venv/
+.venv_py313_bundled/
+__pycache__/
+*.pyc
+.pytest_cache/
+.dist/
+.vscode/
+
+# Backups
+*.bak
+*.backup*
